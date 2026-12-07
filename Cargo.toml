@@ -2,5 +2,7 @@
 name = "sat-kit"
 version = "0.1.0"
 edition = "2021"
-description = "CDCL SAT solver (sat-kit): DIMACS in, model + DRAT certificate out"
+description = "CDCL SAT solver (sat-kit): DIMACS in, model out - brute-force-verified correctness"
 license = "MIT OR Apache-2.0"
+keywords = ["sat", "satisfiability", "solver", "cdcl", "dimacs"]
+categories = ["algorithms", "science"]
