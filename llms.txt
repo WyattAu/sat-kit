@@ -1,0 +1,20 @@
+# sat-kit
+
+> CDCL SAT solver (sat-kit): DIMACS in, model out - brute-force-verified correctness. Part of the WyattAu estate: https://wyattsnotes.wyattau.com
+
+## Crates
+
+- [sat-kit](https://docs.rs/sat-kit): v0.1.0, CDCL SAT solver (sat-kit): DIMACS in, model out - brute-force-verified correctness
+
+## Docs
+
+- [sat-kit site](https://sat-kit.wyattau.com/)
+- [Source](https://github.com/WyattAu/sat-kit)
+- [Wyatt's Notes hub](https://wyattsnotes.wyattau.com/)
+- [Estate tools](https://tools.wyattau.com/)
+
+## Related estate sites
+
+- [bizkit](https://bizkit.wyattau.com/): same estate area, Business-trend crawler: SEC EDGAR M&A and funding signals, scored into an invest
+- [os-core](https://os-core.wyattau.com/): same estate area, Sovereign operating system, not derived from Unix; derived from OmniRust-templat
+- [trendkit](https://trendkit.wyattau.com/): same estate area, Dev-trend crawler: GitHub / crates.io / Hacker News snapshots, velocity scoring,
