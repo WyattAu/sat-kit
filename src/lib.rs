@@ -92,14 +92,51 @@ impl Solver {
     /// Adds a problem clause (empty clause = trivially UNSAT).
     pub fn add_clause(&mut self, lits: Vec<Lit>) {
         let id = self.clauses.len() as u32;
-        let line = fmt_lits(&lits);
-        let drat_line = if line.is_empty() { "0\n".to_string() } else { format!("{line} 0\n") };
-        self.drat.push_str(&drat_line);
+        if lits.is_empty() {
+            self.drat.push_str("0\n");
+        } else {
+            self.push_lits(&lits);
+            self.drat.push_str(" 0\n");
+        }
         self.clauses.push(Clause { lits: lits.clone(), learned: false, lbd: 0 });
         if lits.len() >= 2 {
             let c = &self.clauses[id as usize].lits;
             self.watches[lit_idx(c[0])].push(id);
             self.watches[lit_idx(c[1])].push(id);
+        }
+    }
+
+    /// Appends `lits` in DRAT text form, exactly like the removed
+    /// `fmt_lits` + `format!` path, without per-clause allocations
+    /// (audit 2026-12-09: the proof buffer is the hottest emit loop).
+    fn push_lits(&mut self, lits: &[Lit]) {
+        for (i, l) in lits.iter().enumerate() {
+            if i > 0 {
+                self.drat.push(' ');
+            }
+            self.push_i32(*l);
+        }
+    }
+
+    /// Pushes `v`'s decimal digits exactly like `i32::Display`,
+    /// digit-by-digit into the proof buffer (no intermediate String).
+    fn push_i32(&mut self, v: i32) {
+        if v < 0 {
+            self.drat.push('-');
+        }
+        let mut m = v.unsigned_abs();
+        let mut buf = [0u8; 10];
+        let mut len = 0;
+        loop {
+            buf[len] = b'0' + (m % 10) as u8;
+            len += 1;
+            m /= 10;
+            if m == 0 {
+                break;
+            }
+        }
+        for d in buf[..len].iter().rev() {
+            self.drat.push(char::from(*d));
         }
     }
 
@@ -247,7 +284,8 @@ impl Solver {
                 lvls.sort_unstable();
                 lvls.dedup();
                 let lbd = lvls.len() as u32;
-                self.drat.push_str(&format!("{} 0\n", fmt_lits(&lits)));
+                self.push_lits(&lits);
+                self.drat.push_str(" 0\n");
                 self.clauses.push(Clause { lits, learned: true, lbd });
                 self.learned_count += 1;
                 let l = learned[0];
@@ -307,7 +345,9 @@ impl Solver {
             .collect();
         for &id in dropped.iter().rev() {
             let lits = self.clauses[id as usize].lits.clone();
-            self.drat.push_str(&format!("d {} 0\n", fmt_lits(&lits)));
+            self.drat.push_str("d ");
+            self.push_lits(&lits);
+            self.drat.push_str(" 0\n");
         }
         let mut new_clauses: Vec<Clause> = Vec::with_capacity(self.clauses.len());
         let mut id_map: std::collections::HashMap<u32, u32> =
@@ -470,6 +510,3 @@ impl Solver {
     }
 }
 
-fn fmt_lits(lits: &[Lit]) -> String {
-    lits.iter().map(|l| l.to_string()).collect::<Vec<_>>().join(" ")
-}
