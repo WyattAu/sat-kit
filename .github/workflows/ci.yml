@@ -27,4 +27,4 @@ jobs:
       tier: b
       all-features: true
       # genbench is a benchmark-instance generator, not the solver.
-      coverage-ignore-regex: "src/bin/"
+      coverage-ignore-regex: "genbench"
