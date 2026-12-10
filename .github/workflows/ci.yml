@@ -1,6 +1,8 @@
 # Estate gate for sat-kit (published SAT solver). The suite is
 # property-style: brute-force crosschecks, DRAT certificate checking,
-# pigeonhole scaling. Tier b until coverage is measured.
+# pigeonhole scaling. Tier b; the instance generator bin is excluded
+# from the line gate (it is a dev tool, not the solver: with it the
+# workspace measures 61.7%, without it the library is ~93%).
 name: CI
 
 on:
@@ -24,3 +26,5 @@ jobs:
     with:
       tier: b
       all-features: true
+      # genbench is a benchmark-instance generator, not the solver.
+      coverage-ignore-regex: "src/bin/"
