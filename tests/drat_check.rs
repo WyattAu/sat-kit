@@ -53,7 +53,10 @@ fn check_certificate(n: usize, clauses: &[Vec<i32>], name: &str) -> Answer {
         answer
     );
     // the first additions mirror add_clause() calls in order
-    assert!(additions.len() >= clauses.len(), "{name}: missing problem clauses");
+    assert!(
+        additions.len() >= clauses.len(),
+        "{name}: missing problem clauses"
+    );
     for (i, c) in clauses.iter().enumerate() {
         assert_eq!(additions[i], *c, "{name}: problem clause {i} mismatch");
     }
@@ -87,7 +90,10 @@ fn check_certificate(n: usize, clauses: &[Vec<i32>], name: &str) -> Answer {
     }
     // trailing deletions after the last addition
     while let Some(d) = next_deletion {
-        assert!(chk.delete(d), "{name}: trailing deletion {d:?} matches nothing");
+        assert!(
+            chk.delete(d),
+            "{name}: trailing deletion {d:?} matches nothing"
+        );
         next_deletion = del_iter.next();
     }
     if answer == Answer::Unsat {
@@ -112,7 +118,11 @@ fn certificates_check_over_corpus() {
             let mut c = Vec::new();
             while c.len() < 3 {
                 let v = (rng.next() % n as u64) as usize + 1;
-                let l = if rng.next() & 1 == 0 { v as i32 } else { -(v as i32) };
+                let l = if rng.next() & 1 == 0 {
+                    v as i32
+                } else {
+                    -(v as i32)
+                };
                 if seen.insert(l.unsigned_abs()) {
                     c.push(l);
                 }
@@ -137,7 +147,11 @@ fn reduction_path_certificate_valid() {
             let mut c = Vec::new();
             while c.len() < 3 {
                 let v = (rng.next() % n as u64) as usize + 1;
-                let l = if rng.next() & 1 == 0 { v as i32 } else { -(v as i32) };
+                let l = if rng.next() & 1 == 0 {
+                    v as i32
+                } else {
+                    -(v as i32)
+                };
                 if seen.insert(l.unsigned_abs()) {
                     c.push(l);
                 }
@@ -156,11 +170,17 @@ fn reduction_path_certificate_valid() {
         for line in s.drat.lines() {
             let deletion = line.trim_start().starts_with('d');
             let body = if deletion { &line[1..] } else { line };
-            let mut lits: Vec<i32> =
-                body.split_whitespace().filter_map(|t| t.parse().ok()).collect();
+            let mut lits: Vec<i32> = body
+                .split_whitespace()
+                .filter_map(|t| t.parse().ok())
+                .collect();
             assert_eq!(lits.last(), Some(&0));
             lits.pop();
-            if deletion { deletions.push(lits); } else { additions.push(lits); }
+            if deletion {
+                deletions.push(lits);
+            } else {
+                additions.push(lits);
+            }
         }
         let mut chk = RupChecker::new(n);
         for c in &clauses {

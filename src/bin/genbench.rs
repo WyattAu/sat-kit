@@ -2,7 +2,7 @@
 //! families, classified by our own solve time as the interest-band proxy
 //! (the rules: not MiniSat-easy, not own-solver-hard).
 
-use sat_kit::{Answer, Solver};
+use sat_kit::Solver;
 use std::time::Instant;
 
 struct Rng(u64);
@@ -36,14 +36,16 @@ fn write_cnf(name: &str, n_vars: usize, clauses: &[Vec<i32>]) -> std::io::Result
     let micros = t0.elapsed().as_micros();
     let path = format!("instances/{name}.cnf");
     std::fs::write(&path, body)?;
-    println!("{name}: {n_vars} vars {} clauses -> {answer:?} in {micros}us", clauses.len());
+    println!(
+        "{name}: {n_vars} vars {} clauses -> {answer:?} in {micros}us",
+        clauses.len()
+    );
     Ok(micros)
 }
 
 fn main() {
     std::fs::create_dir_all("instances").unwrap();
     let mut manifest: Vec<String> = Vec::new();
-    let mut rng = Rng(0x51EED);
     let mut idx = 0usize;
 
     // family 1: pigeonhole PHP(n, n-1) — UNSAT, resolution-hard
@@ -72,7 +74,13 @@ fn main() {
     }
 
     // family 2: random 3-SAT near threshold (ratio ~4.26) — hard band
-    for (n, ratio_pct, seed_off) in [(90usize, 420u64, 1u64), (100, 426, 2), (120, 430, 3), (140, 426, 4), (150, 433, 5)] {
+    for (n, ratio_pct, seed_off) in [
+        (90usize, 420u64, 1u64),
+        (100, 426, 2),
+        (120, 430, 3),
+        (140, 426, 4),
+        (150, 433, 5),
+    ] {
         let m = (n as u64 * ratio_pct / 100) as usize;
         let mut r = Rng(0xBEEF + seed_off * 7919);
         let mut c: Vec<Vec<i32>> = Vec::new();
@@ -81,7 +89,11 @@ fn main() {
             let mut cl = Vec::new();
             while cl.len() < 3 {
                 let v = (r.next() % n as u64) as usize + 1;
-                let l = if r.next() & 1 == 0 { v as i32 } else { -(v as i32) };
+                let l = if r.next() & 1 == 0 {
+                    v as i32
+                } else {
+                    -(v as i32)
+                };
                 if seen.insert(l.unsigned_abs()) {
                     cl.push(l);
                 }
@@ -104,7 +116,11 @@ fn main() {
             let mut cl = Vec::new();
             while cl.len() < 3 {
                 let v = (r.next() % n as u64) as usize + 1;
-                let l = if r.next() & 1 == 0 { v as i32 } else { -(v as i32) };
+                let l = if r.next() & 1 == 0 {
+                    v as i32
+                } else {
+                    -(v as i32)
+                };
                 if seen.insert(l.unsigned_abs()) {
                     cl.push(l);
                 }
@@ -177,7 +193,10 @@ fn main() {
         }
         let name = format!("satkit-{idx:02}-card-amt1-n{n}");
         let t = write_cnf(&name, n, &c).unwrap();
-        manifest.push(format!("| {name} | cardinality-amt1 | {n} | {} | {t}us | UNSAT |", c.len()));
+        manifest.push(format!(
+            "| {name} | cardinality-amt1 | {n} | {} | {t}us | UNSAT |",
+            c.len()
+        ));
         idx += 1;
     }
 
@@ -191,9 +210,9 @@ fn main() {
         // start-time encoding: x_{j,t} = job j starts at time t
         let var = |j: usize, t: u32| (j * horizon as usize + t as usize + 1) as i32;
         let mut c: Vec<Vec<i32>> = Vec::new();
-        for j in 0..jobs {
+        for (j, &dur) in durations.iter().enumerate() {
             // each job starts exactly once within (horizon - duration)
-            let max_t = horizon.saturating_sub(durations[j]);
+            let max_t = horizon.saturating_sub(dur);
             if max_t == 0 {
                 // job cannot fit: force UNSAT directly via empty-derived clause
                 c.push(vec![]);

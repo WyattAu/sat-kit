@@ -19,7 +19,6 @@ pub enum ParseError {
 
 pub fn parse(input: &str) -> Result<Dimacs, ParseError> {
     let mut n_vars = 0usize;
-    let mut n_clauses_declared = 0usize;
     let mut saw_header = false;
     let mut clauses: Vec<Vec<Lit>> = Vec::new();
     let mut cur: Vec<Lit> = Vec::new();
@@ -37,7 +36,7 @@ pub fn parse(input: &str) -> Result<Dimacs, ParseError> {
                 n_vars = parts[2]
                     .parse()
                     .map_err(|_| ParseError::BadHeader(line.to_string()))?;
-                n_clauses_declared = parts[3]
+                let n_clauses_declared: usize = parts[3]
                     .parse()
                     .map_err(|_| ParseError::BadHeader(line.to_string()))?;
                 saw_header = true;

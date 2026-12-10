@@ -14,7 +14,10 @@ impl Rng {
 
 fn brute(n: usize, clauses: &[Vec<i32>]) -> bool {
     for mask in 0u64..(1u64 << n) {
-        if clauses.iter().all(|c| c.iter().any(|&l| ((mask >> (l.unsigned_abs() as u64 - 1)) & 1 == 1) == (l > 0))) {
+        if clauses.iter().all(|c| {
+            c.iter()
+                .any(|&l| ((mask >> (l.unsigned_abs() as u64 - 1)) & 1 == 1) == (l > 0))
+        }) {
             return true;
         }
     }
@@ -43,7 +46,9 @@ fn big_sweep_n10() {
         }
         let expected = brute(n, &clauses);
         let mut s = Solver::new(n);
-        for c in &clauses { s.add_clause(c.clone()); }
+        for c in &clauses {
+            s.add_clause(c.clone());
+        }
         let got = s.solve();
         assert_eq!(
             got,

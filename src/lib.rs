@@ -98,7 +98,11 @@ impl Solver {
             self.push_lits(&lits);
             self.drat.push_str(" 0\n");
         }
-        self.clauses.push(Clause { lits: lits.clone(), learned: false, lbd: 0 });
+        self.clauses.push(Clause {
+            lits: lits.clone(),
+            learned: false,
+            lbd: 0,
+        });
         if lits.len() >= 2 {
             let c = &self.clauses[id as usize].lits;
             self.watches[lit_idx(c[0])].push(id);
@@ -191,8 +195,8 @@ impl Solver {
                 }
                 let lits = &self.clauses[cid as usize].lits;
                 let mut found: Option<usize> = None;
-                for k in 2..lits.len() {
-                    if self.value(lits[k]) != Assign::False {
+                for (k, &l) in lits.iter().enumerate().skip(2) {
+                    if self.value(l) != Assign::False {
                         found = Some(k);
                         break;
                     }
@@ -279,14 +283,17 @@ impl Solver {
                 if lits.len() >= 2 {
                     self.watches[lit_idx(lits[1])].push(id);
                 }
-                let mut lvls: Vec<u32> =
-                    lits.iter().map(|l| self.level_of[var(*l) - 1]).collect();
+                let mut lvls: Vec<u32> = lits.iter().map(|l| self.level_of[var(*l) - 1]).collect();
                 lvls.sort_unstable();
                 lvls.dedup();
                 let lbd = lvls.len() as u32;
                 self.push_lits(&lits);
                 self.drat.push_str(" 0\n");
-                self.clauses.push(Clause { lits, learned: true, lbd });
+                self.clauses.push(Clause {
+                    lits,
+                    learned: true,
+                    lbd,
+                });
                 self.learned_count += 1;
                 let l = learned[0];
                 self.assign_lit(l, level, Some(id));
@@ -350,8 +357,7 @@ impl Solver {
             self.drat.push_str(" 0\n");
         }
         let mut new_clauses: Vec<Clause> = Vec::with_capacity(self.clauses.len());
-        let mut id_map: std::collections::HashMap<u32, u32> =
-            std::collections::HashMap::new();
+        let mut id_map: std::collections::HashMap<u32, u32> = std::collections::HashMap::new();
         let mut kept = 0u64;
         for (i, c) in self.clauses.drain(..).enumerate() {
             if dropped.binary_search(&(i as u32)).is_err() {
@@ -382,7 +388,7 @@ impl Solver {
         let mut best: Option<usize> = None;
         for v in 0..self.n_vars {
             if self.assign[v] == Assign::Unset
-                && best.map_or(true, |b| self.activity[v] > self.activity[b])
+                && best.is_none_or(|b| self.activity[v] > self.activity[b])
             {
                 best = Some(v);
             }
@@ -414,7 +420,7 @@ impl Solver {
         let mut learned: Vec<Lit> = Vec::new();
         let mut counter = 0usize;
         let mut cid = confl;
-        let mut p: Lit = 0;
+        let mut p: Lit;
         let mut index = self.trail.len().saturating_sub(1);
         // the reason clause being resolved contains the pivot it was the
         // reason FOR — skip it, or the pivot is re-seen (seen was cleared on
@@ -445,15 +451,12 @@ impl Solver {
             seen[var(p) - 1] = false;
             skip = Some(p);
             let reason = self.reason[var(p) - 1];
-            if counter > 0 {
-                counter -= 1;
-            }
+            counter = counter.saturating_sub(1);
             if counter == 0 {
                 break;
             }
-            cid = reason.expect(
-                "decision pivot consumed while pathC > 0 — learning invariant broken",
-            );
+            cid = reason
+                .expect("decision pivot consumed while pathC > 0 — learning invariant broken");
         }
         let uip = neg(p);
         learned.push(uip);
@@ -506,7 +509,10 @@ impl Solver {
     }
 
     pub fn model(&self) -> Option<Vec<bool>> {
-        Some((0..self.n_vars).map(|v| self.assign[v] == Assign::True).collect())
+        Some(
+            (0..self.n_vars)
+                .map(|v| self.assign[v] == Assign::True)
+                .collect(),
+        )
     }
 }
-

@@ -38,7 +38,8 @@ fn check_instance(n: usize, clauses: &[Vec<i32>], name: &str) {
         let model = s.model().unwrap();
         for c in clauses {
             assert!(
-                c.iter().any(|&l| model[l.unsigned_abs() as usize - 1] == (l > 0)),
+                c.iter()
+                    .any(|&l| model[l.unsigned_abs() as usize - 1] == (l > 0)),
                 "{name}: model does not satisfy clause {c:?}"
             );
         }
