@@ -1,0 +1,26 @@
+# Estate gate for sat-kit (published SAT solver). The suite is
+# property-style: brute-force crosschecks, DRAT certificate checking,
+# pigeonhole scaling. Tier b until coverage is measured.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  merge_group:
+  schedule:
+    - cron: "0 6 1 * *" # monthly bitrot
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    uses: WyattAu/engineering-standards/.github/workflows/rust-kit.yml@6e0acc0537212dcccae9e94225f7ed700facb116
+    with:
+      tier: b
+      all-features: true
