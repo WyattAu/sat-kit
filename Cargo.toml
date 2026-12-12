@@ -6,3 +6,10 @@ description = "CDCL SAT solver (sat-kit): DIMACS in, model out - brute-force-ver
 license = "MIT OR Apache-2.0"
 keywords = ["sat", "satisfiability", "solver", "cdcl", "dimacs"]
 categories = ["algorithms", "science"]
+
+[dev-dependencies]
+iai-callgrind = "0.16"
+
+[[bench]]
+name = "iai"
+harness = false
