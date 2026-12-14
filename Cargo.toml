@@ -8,6 +8,10 @@ keywords = ["sat", "satisfiability", "solver", "cdcl", "dimacs"]
 categories = ["algorithms", "science"]
 
 [dev-dependencies]
+
+# iai-callgrind does not compile for wasm (io-lanes 2026-12-13): native-only
+# bench dependency; the unit tests still run under wasmtime.
+[target.'cfg(not(target_family = "wasm"))'.dev-dependencies]
 iai-callgrind = "0.16"
 
 [[bench]]
