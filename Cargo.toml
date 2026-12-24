@@ -17,3 +17,6 @@ iai-callgrind = "0.16"
 [[bench]]
 name = "iai"
 harness = false
+
+[profile.test]
+overflow-checks = true
